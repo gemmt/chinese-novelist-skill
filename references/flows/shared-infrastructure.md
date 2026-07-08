@@ -86,10 +86,43 @@
 
 `02-写作计划.json`（项目文件夹内，Phase 2 创建）
 
+### 数据结构
+
+```json
+{
+  "version": 1,
+  "novelName": "[小说名称]",
+  "projectPath": "./chinese-novelist/{timestamp}-[小说名称]",
+  "totalChapters": [章节数],
+  "minWordsPerChapter": 3000,
+  "createdAt": "[ISO时间]",
+  "updatedAt": "[ISO时间]",
+  "status": "planning",
+  "writingMode": "[serial|subagent-parallel|agent-teams]",
+  "foundationScore": null,
+  "foundationDetails": null,
+  "chapters": [
+    {
+      "chapterNumber": 1,
+      "title": "[章节标题]",
+      "filePath": "第01章-[章节标题].md",
+      "status": "pending",
+      "wordCount": null,
+      "wordCountPass": null,
+      "retryCount": 0
+    }
+  ]
+}
+```
+
+- `foundationScore`：地基质量评分（0-10），Phase 2 评分门控后写入
+- `foundationDetails`：评分详情对象（各维度分、权重、理由、重试次数），详见 [quality-gate.md](quality-gate.md)
+
 ### 作用
 
 - **进度跟踪**：记录每章创作状态（pending/in_progress/completed/failed）
 - **写作模式**：记录用户选择的写作模式（serial/subagent-parallel/agent-teams）
+- **地基评分**：记录 foundationScore 和评分详情，支持质量门控
 - **中断续写**：Phase 0 读取 JSON 检测未完成项目，支持从断点继续
 - **校验依据**：Phase 4 基于 JSON 校验章节完成度和字数
 - **并行协调**（可选）：多 Agent 并行写作时通过 JSON 状态避免冲突
@@ -131,3 +164,33 @@ python scripts/check_chapter_wordcount.py ./chinese-novelist/项目文件夹/第
 | Phase 4（自动校验） | 批量检查所有章节字数，不合格章节自动重写 |
 
 低于3000字的章节必须使用 [content-expansion.md](../guides/content-expansion.md) 的扩充技巧进行扩充。
+
+---
+
+## 地基质量评分系统
+
+### 存储位置
+
+评分结果记录在 `02-写作计划.json` 的 `foundationScore` 和 `foundationDetails` 字段中。
+
+### 触发时机
+
+Phase 2（规划阶段）所有文件创建完成后、进入写作模式选择前。
+
+### 评分维度（5维度加权）
+
+| 维度 | 权重 | 核心问题 |
+|:----|:----|:---------|
+| 世界观一致性 | 20% | 设定内部有无矛盾？因果关系是否成立？ |
+| 角色深度 | 25% | 每个角色有清晰的欲望、恐惧和弧光吗？ |
+| 大纲可行性 | 20% | 章节布局合理吗？节奏分布理想吗？ |
+| 情节吸引力 | 20% | 核心冲突和悬念是否让读者想追读？ |
+| 人物与情节融合 | 15% | 情节是否服务于人物成长？动机合理？ |
+
+### 门控规则
+
+- **≥ 8.0**：通过，进入写作模式选择
+- **≥ 6.0 且 < 8.0**：退回修改，最多重试 3 轮
+- **< 6.0**：建议用户重新审视种子概念
+
+详见 [quality-gate.md](quality-gate.md)。

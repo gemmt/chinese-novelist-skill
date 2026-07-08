@@ -19,8 +19,9 @@ metadata:
 ## 特性说明
 
 - **中断续写**：自动检测未完成项目，从断点继续创作
+- **质量门控**：规划阶段完成后自动进行5维度地基评分，foundationScore ≥ 8 才允许进入写作阶段
 - **自动校验**：创作完成后自动检查字数和质量，不合格自动修复
-- **并行写作**（可选）：支持子Agent并行写作，通过 `02-写作计划.json` 协调状态
+- **批量委托**：中长篇支持通过 `task` 工具并行派生子 Agent 批量写章节，大幅缩短创作时间
 
 ## 核心流程
 
@@ -40,13 +41,17 @@ metadata:
 
 ### 第二阶段：规划 + 二次确认
 
-创建项目文件夹（`./chinese-novelist/{timestamp}-{小说名称}/`），生成大纲、人物档案和写作计划JSON，等待用户确认。 → 详见 [phase2-planning.md](references/flows/phase2-planning.md)
+创建项目文件夹（`./chinese-novelist/{timestamp}-{小说名称}/`），生成大纲、人物档案和写作计划JSON。 → 详见 [phase2-planning.md](references/flows/phase2-planning.md)
 
-### 第2.5步：写作模式选择
+### 第2.5步：地基质量评分（质量门控）
 
-规划确认后，选择写作模式：
-- **逐章串行**（`serial`）：主 Agent 自己逐章写，全程无中断
-- **子Agent并行**（`subagent-parallel`）：将章节分成批次，派生子 Agent 并行写作
+规划完成后，对人物档案、大纲、写作计划进行5维度评分（世界观一致性、角色深度、大纲可行性、情节吸引力、人物与情节融合），计算加权总分。**foundationScore ≥ 8 才允许进入写作阶段**。未达标则退回修改，最多重试3轮。 → 详见 [quality-gate.md](references/flows/quality-gate.md)
+
+### 第3步：写作模式选择
+
+质量门控通过后，选择写作模式：
+- **逐章串行**（`serial`）：主 Agent 自己逐章写，全程无中断，适合短中篇
+- **子Agent并行**（`subagent-parallel`）：将章节分成批次，通过 `task` 工具并行派生子 Agent 批量写作，适合中长篇
 - **Agent Teams**（`agent-teams`）：Claude Code 多 Agent 协作模式，Agent 间可通讯（需手动开启）
 
 → 详见 [phase3-writing.md](references/flows/phase3-writing.md)
@@ -62,7 +67,7 @@ metadata:
 
 ## 共享机制
 
-偏好系统、写作计划系统、黄金法则详解、字数检查脚本等跨阶段共享机制。 → 详见 [shared-infrastructure.md](references/flows/shared-infrastructure.md)
+偏好系统、写作计划系统、地基质量评分系统、黄金法则详解、字数检查脚本等跨阶段共享机制。 → 详见 [shared-infrastructure.md](references/flows/shared-infrastructure.md)
 
 ---
 

@@ -1,271 +1,384 @@
-<div align="center">
-
-# 🎭 chinese-novelist skill
-
-### 让 AI 为你写一部完整的中文小说
-
-[![Version](https://img.shields.io/badge/version-2.0-blue.svg)](https://github.com/PenglongHuang/chinese-novelist-skill/releases/tag/v2.0)
-[![Claude Code Skill](https://img.shields.io/badge/Claude_Code-Skill-blue)](https://claude.com/claude-code)
-[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-> **🎉 v2.0 重构发布**：引入三层递进式问答、偏好记忆系统、中断续写、三种写作模式和自动校验修复！
->
-> 查看 [v1.0 → v2.0 升级说明](https://github.com/PenglongHuang/chinese-novelist-skill/pull/10) 了解详情。
-
-</div>
-
-
-## ✨ 为什么用这个？
-
-写小说最难的是**坚持写完**。这个 Skill 专为解决这个痛点而生：
-
-- **智能问答** - 三层递进式问答，支持快速跳过和随机生成
-- **偏好记忆** - 跨会话学习你的喜好，下次创作更贴心
-- **中断续写** - 意外中断？自动检测并从断点继续
-- **多种写作模式** - 串行 / 子Agent并行 / Agent Teams，按需选择
-- **自动校验** - 完成后自动检查字数和连贯性，不合格自动重写
-- **每章必爽** - 开头即高潮，结尾留悬念
-
-## 🚀 快速开始
-
-安装skill：`npx skills add PenglongHuang/chinese-novelist-skill`
-
-输入指令：`使用 chinese-novelist 帮我写一部小说`
-
-## 🖼️ 使用过程
-
-<table>
-  <tr>
-    <td align="center"><b>Phase 1 — 交互问答</b></td>
-    <td align="center"><b>Phase 2 — 规划确认</b></td>
-  </tr>
-  <tr>
-    <td><img src="assets/phase1-qa.png" width="400"/></td>
-    <td><img src="assets/phase2-plan.png" width="400"/></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Phase 3 — 疯狂创作</b></td>
-    <td align="center"><b>Phase 4 — 完稿输出</b></td>
-  </tr>
-  <tr>
-    <td><img src="assets/phase3-writing.png" width="400"/></td>
-    <td><img src="assets/phase4-done.png" width="400"/></td>
-  </tr>
-</table>
-
-
-## 🧠 创作记忆
-
-每次创作后，Skill 会自动学习你的偏好：喜欢的题材类型、叙事风格、章节数量倾向、文字密度等。下次使用时，直接应用你的习惯，省去重复问答。
-
 <p align="center">
-  <img src="assets/memory-demo.png" width="600"/>
+  <img src="https://img.shields.io/badge/chinese--novelist-v2.0-blue?style=for-the-badge&logo=markdown&logoColor=white" alt="Version">
+  <img src="https://img.shields.io/badge/opencode-Skill-FF6B35?style=for-the-badge&logo=windowsterminal&logoColor=white" alt="OpenCode Skill">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License">
 </p>
 
+<h1 align="center">Chinese Novelist Skill<br><sub>An autonomous Chinese novel writing pipeline for opencode</sub></h1>
 
-## 📊 创作流程
+<p align="center">
+  <strong>From a single spark of inspiration to a complete manuscript, zero manual intervention.</strong><br>
+  3-layer Q&A → AI-driven planning → quality gate → serial/parallel/team writing → auto validation
+</p>
 
-```
-用户 → ┌─────────────┐    ┌──────────────────────┐    ┌──────────────┐
-       │ Phase 0     │ →  │ Phase 1              │ →  │ Phase 2      │
-       │ 初始化      │    │ 三层递进式问答        │    │ 规划 + 确认  │
-       │ ·加载偏好   │    │ L1: 核心定位 (必答)   │    │ ·大纲        │
-       │ ·检测中断   │    │ L2: 深度定制 (可选)   │    │ ·人物档案    │
-       └─────────────┘    └──────────────────────┘    │ ·写作计划JSON│
-                                                     └──────┬───────┘
-                                                            ↓
-                                            ┌───────────────────────────┐
-                                            │ Phase 2.5 写作模式选择     │
-                                            │ 串行 / 子Agent并行 / Teams │
-                                            └─────────┬─────────────────┘
-                                                      ↓
-       ┌──────────────────────────────────────────────────────────────┐
-       │ Phase 3 疯狂创作（全自动，无需确认）                         │
-       │ 逐章：写前分析 → 撰写(3000-5000字) → 润色去AI味 → 字数检查  │
-       └──────────────────────────────────────────────────────────────┘
-                            ↓
-       ┌──────────────────────────────────────────────────────────────┐
-       │ Phase 4 自动校验与修复（全自动）                             │
-       │ 字数检查 → 连贯性检查 → 不合格自动重写（最多3轮）            │
-       └──────────────────────────────────────────────────────────────┘
-                            ↓
-                       ✅ 全稿完成
-```
-
-### Phase 0：初始化
-
-自动加载用户偏好（`user-preferences.json`），检测是否有未完成的项目可续写，展示个性化欢迎。
-
-### Phase 1：三层递进式问答
-
-**Layer 1 — 核心定位（必答，3问）**：题材创意、主角设定、核心冲突
-
-**Layer 2 — 深度定制（可选，5问）**：世界观、叙事视角、核心主题、读者定位、章节数量
-
-> 每个问题都支持🎲随机生成，也可以直接说"跳过"或"都用默认"。
-
-```
-📝 Q1：题材与创意
-   ○ 悬疑推理   ○ 现代言情   ○ 奇幻玄幻   ○ 科幻未来
-   ○ 武侠仙侠   ○ 历史架空   ○ 都市现实   ○ 🎲 随机生成
-
-📝 Q2：主角设定
-   ○ 男性主角   ○ 女性主角   ○ 双主角     ○ 群像戏
-
-📝 Q3：核心冲突
-   ○ 生死存亡   ○ 查明真相   ○ 复仇雪恨   ○ 成长突破
-   ○ 爱情阻碍   ○ 权力争夺   ○ 守护保护
-
-   ... Layer 2 可继续定制，也可直接跳到规划 ...
-```
-
-### Phase 2：规划 + 确认
-
-AI 自动生成大纲（7列章节规划）、人物档案、写作计划 JSON，展示给你确认：
-
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-规划完成！请确认：
-
-基本信息
-  题材：悬疑推理  |  主角：男性侦探  |  冲突：查明真相
-  章节数：20章    |  视角：第一人称  |  基调：紧张冷峻
-
-章节规划（前5章）
-  第1章：午夜凶铃 - 接到神秘电话...
-  第2章：第一具尸体 - 发现密室杀人案...
-  ...
-
-主要角色
-  主角：李明 - 资深刑警，冷静智慧
-  反派：张华 - 高智商罪犯
-  配角：王芳 - 法医专家
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-回复"确认" → 选择写作模式 → 立即开始
-```
-
-### Phase 2.5：写作模式选择
-
-| 模式 | 说明 | 适用场景 |
-|------|------|----------|
-| **串行** | 主 Agent 逐章写，稳定可靠 | 默认推荐 |
-| **子Agent并行** | 多个子 Agent 分批并行写 | 追求速度 |
-| **Agent Teams** | Claude Code 多 Agent 协作 | 大型长篇 |
-
-### Phase 3：疯狂创作
-
-确认后进入全自动创作模式，无需再次确认。你可以离开工作台，等待完成。
-
-每章严格执行：写前分析 → 撰写(3000-5000字) → 润色去AI味 → 字数检查 → 更新摘要。
-
-```
-✅ 第1章完成（3247字）
-✅ 第2章完成（3582字）
-✅ 第3章完成（3412字）
-...
-```
-
-### Phase 4：自动校验
-
-全稿完成后自动检查：字数达标、连贯性通过，不合格章节自动重写（最多3轮）。
+<p align="center">
+  English | <a href="readme_cn.md">中文</a>
+</p>
 
 ---
 
-## 📖 输出样例
+## Features
+
+| Feature | Description |
+|:--------|:------------|
+| 🎯 **3-layer Questionnaire** | Core setup (required) → deep customization (optional) → title generation. Supports random generation and skip |
+| 🧠 **Preference Memory** | Learns your genre, POV, tone preferences across sessions |
+| ⏸️ **Session Resume** | Auto-detects incomplete projects and continues from where you left off |
+| 🏗️ **Quality Gate** | 5-dimension foundation scoring. **Score ≥ 8 required to enter writing phase** |
+| 🚀 **3 Writing Modes** | Serial / sub-agent parallel (`task` tool) / Agent Teams |
+| 🔧 **Auto Validation** | Post-completion word count checks; failing chapters auto-rewritten (up to 3 rounds) |
+| 🧹 **AI-tone Removal** | Automatic cleanup: adjective-stacking, four-character rhythm, monotonous patterns |
+
+---
+
+## Quick Start
+
+### Installation
+
+```bash
+# Place the skill into opencode's skills directory
+cp -r chinese-novelist ~/.config/opencode/skills/
+
+# Verify
+ls ~/.config/opencode/skills/chinese-novelist/
+```
+
+### Usage
+
+Trigger the skill in an opencode session:
+
+> Write a 20-chapter mystery novel
+> Use chinese-novelist to create a romance novel
+
+---
+
+## Pipeline Overview
+
+```
+User provides concept
+     │
+     ▼
+┌──────────────────────────────────────────┐
+│ Phase 0: Initialization                   │
+│  · Load user-preferences.json             │
+│  · Scan for incomplete projects (resume)  │
+└──────────────────────────────────────────┘
+     │
+     ▼
+┌──────────────────────────────────────────┐
+│ Phase 1: 3-layer Q&A                      │
+│                                          │
+│  Layer 1 — Core (required)               │
+│  · Genre · Protagonist · Core conflict   │
+│                                          │
+│  Layer 2 — Deep (optional)               │
+│  · World · POV · Theme · Reader · Length │
+│                                          │
+│  Layer 3 — Title Generation               │
+│  · AI generates candidates · User picks  │
+└──────────────────────────────────────────┘
+     │
+     ▼
+┌──────────────────────────────────────────┐
+│ Phase 2: Planning + Quality Gate          │
+│                                          │
+│  ① Generate 00-人物档案.md (characters)   │
+│  ② Generate 01-大纲.md (outline)          │
+│  ③ Generate 02-写作计划.json (plan)       │
+│                                          │
+│  ┌──── Quality Gate ────────────────┐    │
+│  │ 5 dimensions (score 1-10 each)   │    │
+│  │ Weighted foundationScore         │────┤── If < 8 → revise (up to 3 rounds)
+│  │ Threshold: ≥ 8 to pass           │    │
+│  └──────────────────────────────────┘    │
+│                                          │
+│  ④ Show summary + foundationScore         │
+│  ⑤ User confirms → select writing mode   │
+└──────────────────────────────────────────┘
+     │
+     ▼
+┌──────────────────────────────────────────┐
+│ Phase 3: Writing (fully automatic)        │
+│                                          │
+│  Serial Mode      Parallel Mode          │
+│  ┌─────────┐   ┌──────────────────┐     │
+│  │MainAgent│   │task(Ch 1-6)      │     │
+│  │one by   │   │task(Ch 7-12)     │     │
+│  │one      │   │task(Ch 13-18)    │     │
+│  └─────────┘   └──────────────────┘     │
+│                                          │
+│  Per chapter: analyze → write(3K-5K)    │
+│       → polish → word-count → summary   │
+└──────────────────────────────────────────┘
+     │
+     ▼
+┌──────────────────────────────────────────┐
+│ Phase 4: Auto Validation                  │
+│  · Check file existence & word count     │
+│  · Auto-rewrite failing chapters (≤3)    │
+│  · All pass → status = "completed"       │
+└──────────────────────────────────────────┘
+     │
+     ▼
+    ✅ Manuscript complete
+```
+
+---
+
+## Quality Gate
+
+After planning (Phase 2), the system automatically scores the output across 5 dimensions. Full rubric in `references/flows/quality-gate.md`.
+
+### Scoring Dimensions
+
+| Dimension | Weight | 1-3 | 4-6 | 7-8 | 9-10 |
+|:----------|:------|:----|:----|:----|:-----|
+| World Consistency | 20% | Contradictions, broken logic | Mostly consistent, 1-2 gaps | Tight rules, no contradictions | Highly original, layered |
+| Character Depth | 25% | Flat tools, no desire/arc | Motivated protagonist, flat side chars | Clear arcs, rich relationships | Complex as real people |
+| Outline Feasibility | 20% | Chaotic layout, pacing gaps | Basic 3-act, some events missing | Clear structure, good suspense | Exquisite, foreshadowing planned |
+| Plot Appeal | 20% | Bland conflict, no pull | Has conflict but feels generic | Tension builds, high stakes | Unique concept, page-turner |
+| Character-Plot Fusion | 15% | Plot works with any cast | Some plot-for-plot's-sake | Plot driven by character choices | Character and plot mutually causal |
+
+### Formula
+
+```
+foundationScore = World×0.20 + Character×0.25 + Outline×0.20
+                + Plot×0.20 + Fusion×0.15
+```
+
+### Gate Rules
+
+| Range | Result |
+|:------|:-------|
+| **≥ 8.0** | ✅ Pass. Update `02-写作计划.json` with scores, proceed to mode selection |
+| **≥ 6.0 and < 8.0** | 🔄 Revise. Show dimension scores & suggestions, max **3 rounds** |
+| **< 6.0** | 🔴 Insufficient. Recommend rethinking the core concept |
+
+Example JSON record:
+
+```json
+{
+  "foundationScore": 8.5,
+  "foundationDetails": {
+    "scores": {
+      "worldConsistency": {"score": 8, "weight": 0.20, "reason": "Magic system cost mechanism is sound"},
+      "characterDepth": {"score": 9, "weight": 0.25, "reason": "Protagonist's desire-fear conflict is well designed"},
+      "outlineFeasibility": {"score": 8, "weight": 0.20, "reason": "Clear 3-act structure, suspense well distributed"},
+      "plotAppeal": {"score": 9, "weight": 0.20, "reason": "Core twist makes you want to read on"},
+      "characterPlotFusion": {"score": 8, "weight": 0.15, "reason": "Plot mostly driven by character choices"}
+    },
+    "weightedScore": 8.5,
+    "retryCount": 0,
+    "forceProceed": false
+  }
+}
+```
+
+---
+
+## Batch Delegation: Sub-Agent Parallel Writing
+
+For medium-to-long novels (≥20 chapters) or when the user selects `subagent-parallel` mode. Uses opencode's `task` tool under the hood.
+
+### How It Works
+
+```
+Main Agent                       Sub-Agents
+   │                                 │
+   ├─ Shard: 5-8 chapters/batch      │
+   │                                 │
+   ├─ task(Ch 1-6) ─────────────────→ SubAgent A
+   │                                 │  ├─ Ch 1: analyze→write→polish→check
+   │                                 │  ├─ Ch 2: analyze→write→polish→check
+   │                                 │  └─ ...
+   ├─ task(Ch 7-12) ───────────────→ SubAgent B
+   │                                 │  ├─ Ch 7: ...
+   │                                 │  └─ ...
+   ├─ task(Ch 13-18) ──────────────→ SubAgent C
+   │                                 │  └─ ...
+   │                                 │
+   ├─ ← Collect all task results     │
+   ├─ Global word-count verification  │
+   └─ → Phase 4 Auto Validation      │
+```
+
+### Task Invocation
+
+```markdown
+task(
+  description="Ch 1-6",
+  prompt="(full self-contained instructions)",
+  subagent_type="general"
+)
+```
+
+- `description`: 3-5 word summary
+- `prompt`: Complete instructions (sub-agents have no conversation context)
+- `subagent_type`: Always `"general"`
+- Multiple tasks can be launched in parallel in a single step
+
+### Concurrency Safety
+
+- Each sub-agent writes to non-overlapping files (`第XX章-*.md`)
+- `02-写作计划.json` is indexed by `chapterNumber` — batches never conflict
+- Filesystem isolation ensures no write contention
+
+---
+
+## Writing Mode Comparison
+
+| Mode | Identifier | Mechanism | Best For |
+|:-----|:-----------|:----------|:---------|
+| 🐢 **Serial** | `serial` | Main agent writes one chapter at a time | ≤20 chapters / fine control needed |
+| 🚀 **Sub-agent Parallel** | `subagent-parallel` | Parallel `task` sub-agents per batch | ≥20 chapters / speed preferred |
+| 👥 **Agent Teams** | `agent-teams` | Claude Code team collaboration | Very long / complex multi-POV |
+
+---
+
+## Generated Project Layout
 
 ```
 chinese-novelist/
-├── user-preferences.json              # 用户偏好（跨项目共享）
-└── 20260412-143000-午夜列车/
-    ├── 01-大纲.md                      # 故事概述、章节规划（7列模板）
-    ├── 00-人物档案.md                  # 主角、反派、配角档案
-    ├── 02-写作计划.json                # 机器可读的写作计划（v2）
-    ├── 第01章-最后一班列车.md
-    ├── 第02章-消失的乘客.md
+├── user-preferences.json                # Cross-session preferences
+│
+└── {YYYYMMDD-HHmmss}-{Novel Name}/
+    ├── 00-人物档案.md                    # Character profiles
+    ├── 01-大纲.md                        # Chapter outline (7-column table)
+    ├── 02-写作计划.json                  # Writing plan (incl. foundationScore)
+    ├── 第01章-{Title}.md
+    ├── 第02章-{Title}.md
     └── ...
 ```
 
+### Writing Plan JSON Structure
+
+```json
+{
+  "version": 1,
+  "novelName": "Midnight Train",
+  "projectPath": "./chinese-novelist/20260412-143000-midnight-train",
+  "totalChapters": 20,
+  "minWordsPerChapter": 3000,
+  "status": "in_progress",
+  "writingMode": "subagent-parallel",
+  "foundationScore": 8.5,
+  "foundationDetails": { ... },
+  "chapters": [
+    {
+      "chapterNumber": 1,
+      "title": "Last Train",
+      "filePath": "第01章-最后一班列车.md",
+      "status": "completed",
+      "wordCount": 3247,
+      "wordCountPass": true,
+      "retryCount": 0
+    }
+  ]
+}
+```
+
 ---
 
-## 🎯 核心法则
+## Core Principles
 
-| 法则 | 说明 |
-|-----|------|
-| **展示而非讲述** | 用动作和对话表现，不要直接陈述 |
-| **冲突驱动剧情** | 每章必须有冲突或转折 |
-| **悬念承上启下** | 每章结尾必须留下钩子 |
-| **开头即高潮** | 前 20% 必须极其吸引人 |
+| Principle | Description |
+|:----------|:------------|
+| 📖 **Show, don't tell** | Use action and dialogue; avoid direct exposition |
+| ⚔️ **Conflict drives plot** | Every chapter needs conflict or a turning point |
+| 🪝 **Hook every chapter end** | Each chapter must end with an unanswered question |
+| 🔥 **First 20% must grab** | The opening must be compelling enough to keep reading |
+| 🏗️ **Quality gate first** | Don't write on a weak foundation. Score ≥ 8 or revise |
 
 ---
 
-## 🛠️ 安装
-
-将此目录放入 Claude Code 的 skills 目录：
+## Skill File Structure
 
 ```
-~/.claude/skills/chinese-novelist/
+chinese-novelist/
+├── SKILL.md                              # Skill definition (metadata + core flow)
+├── README.md                             # English documentation
+├── readme_cn.md                          # Chinese documentation
+├── scripts/
+│   └── check_chapter_wordcount.py        # Word count validation script
+├── references/
+│   ├── flows/                            # Phase flow instructions
+│   │   ├── phase0-initialization.md      # Init & preference loading
+│   │   ├── phase1-layer1-core.md         # Core Q&A
+│   │   ├── phase1-layer2-customize.md    # Deep customization Q&A
+│   │   ├── phase1-layer3-title.md        # Title generation
+│   │   ├── phase2-planning.md            # Planning + quality gate
+│   │   ├── quality-gate.md              # Scoring rubrics & retry logic
+│   │   ├── phase3-writing.md             # Writing modes (serial/parallel/teams)
+│   │   ├── phase4-validation.md          # Auto validation & rewrite
+│   │   └── shared-infrastructure.md      # Shared systems
+│   └── guides/                           # Writing guides
+│       ├── chapter-guide.md              # Chapter writing guide
+│       ├── chapter-template.md           # Chapter template
+│       ├── character-building.md         # Character development
+│       ├── character-template.md         # Character profile template
+│       ├── content-expansion.md          # Content expansion techniques
+│       ├── dialogue-writing.md           # Dialogue writing standards
+│       ├── hook-techniques.md            # Hook & suspense techniques
+│       ├── internet-memes-2025-2026.md   # Chinese internet meme DB
+│       ├── outline-template.md           # Outline template
+│       ├── plot-structures.md            # Plot structure templates
+│       └── title-guide.md               # Title creation guide
 ```
 
-或通过 Claude Code 技能管理界面安装。
+---
+
+## Reference Index
+
+### Flow Documents
+
+| Document | Purpose |
+|:---------|:--------|
+| `phase0-initialization.md` | Load preferences, detect incomplete projects, session resume |
+| `phase1-layer1-core.md` | Q1-Q3: genre, protagonist, conflict |
+| `phase1-layer2-customize.md` | Q4-Q8: world, POV, theme, length |
+| `phase1-layer3-title.md` | Candidate title generation and user selection |
+| `phase2-planning.md` | Characters → outline → writing plan → quality scoring |
+| `quality-gate.md` | 5-dimension scoring rubric, gate logic, retry mechanics |
+| `phase3-writing.md` | Serial / parallel / teams writing modes |
+| `phase4-validation.md` | Auto word-count validation and rewrite |
+| `shared-infrastructure.md` | Preferences, writing plan system, quality scoring system |
+
+### Writing Guides
+
+| Document | Purpose |
+|:---------|:--------|
+| `chapter-guide.md` | Opening techniques, Chinese prose craft, quality checklist |
+| `hook-techniques.md` | 13 types of chapter-ending hooks |
+| `character-building.md` | Character development techniques during writing |
+| `dialogue-writing.md` | Dialogue rhythm and power dynamics |
+| `plot-structures.md` | 3-act / 8-sequence / Hero's journey templates |
+| `content-expansion.md` | Techniques for expanding under-length chapters |
+| `outline-template.md` | 7-column chapter outline table template |
+| `character-template.md` | Character profile template |
+| `chapter-template.md` | Chapter file template |
+| `title-guide.md` | Title creation techniques |
+| `internet-memes-2025-2026.md` | Chinese internet meme database |
 
 ---
 
-## 📚 内置参考资料
+## Design Philosophy
 
-### 流程文档（`references/flows/`）
+### Create, Don't Fill
 
-| 文件 | 内容 |
-|------|------|
-| `phase0-initialization.md` | Phase 0：初始化与偏好加载 |
-| `phase1-layer1-core.md` | Phase 1 Layer 1：核心定位问答（Q1-Q3） |
-| `phase1-layer2-customize.md` | Phase 1 Layer 2：深度定制问答（Q4-Q8） |
-| `phase2-planning.md` | Phase 2：规划与写作计划生成 |
-| `phase3-writing.md` | Phase 3：疯狂创作（三种写作模式） |
-| `phase4-validation.md` | Phase 4：自动校验与修复 |
-| `shared-infrastructure.md` | 共享机制（偏好系统、黄金法则、字数脚本） |
+Traditional AI writing tools require the user to prompt every chapter. chinese-novelist is different: after receiving a seed concept in Phase 1, the AI autonomously plans character arcs, chapter hooks, and plot beats. The entire writing process runs without per-chapter user intervention.
 
-### 写作指南（`references/guides/`）
+### Don't Build on a Weak Foundation
 
-| 文件 | 内容 |
-|------|------|
-| `chapter-guide.md` | 章节写作指南（含开头技巧、中文文学技法、连贯性保证、质量检查） |
-| `hook-techniques.md` | 悬念设置技巧（13 种结尾钩子类型） |
-| `character-building.md` | 人物塑造技法（侧重写作过程中的塑造技巧） |
-| `dialogue-writing.md` | 对话写作规范（含节奏进阶、权力博弈） |
-| `plot-structures.md` | 情节结构模板 |
-| `content-expansion.md` | 内容扩充技巧（含分题材策略、实例对比） |
-| `outline-template.md` | 大纲模板（7列章节规划） |
-| `character-template.md` | 人物档案模板 |
-| `chapter-template.md` | 章节文件模板 |
+Many novels stall midway because the opening wasn't thought through. The **Quality Gate** enforces planning quality with quantitative scoring before a single line of prose is written — world inconsistency, flat characters, pacing issues are all surfaced and fixed upfront.
+
+### Let Humans Do Human Things
+
+- **Machine's job**: outline planning, chapter writing, AI-tone cleanup, word-count validation, auto-fix
+- **Human's job**: provide the creative seed, confirm story direction, fix low-scoring dimensions
+- **Machine should NOT do**: decide what story you should write
 
 ---
 
-## 🔄 版本更新
-
-### v2.0 → v1.0 重大升级
-
-**核心架构重构**
-- ✅ 从单一 5 问流程升级为**三层递进式问答**（Layer 1 必答 + Layer 2 可选深度定制）
-- ✅ 新增 **Phase 0 初始化**：用户偏好跨会话记忆、中断续写检测
-- ✅ 新增 **写作模式选择**：串行/子Agent并行/Agent Teams 三种模式
-- ✅ 新增 **Phase 4 自动校验**：字数与连贯性自动检查，不合格自动修复
-- ✅ 流程文档化：将详细执行指令从 SKILL.md 拆分到 `references/flows/` 独立维护
-
-**新增功能**
-- 🧠 **偏好记忆系统**：自动学习用户创作偏好（题材类型、叙事风格、章节数量倾向等）
-- ⏸️ **中断续写**：自动检测未完成项目，支持从断点继续创作
-- 📋 **写作计划 JSON**：机器可读的写作状态文件，支持并行写作协调
-- 🔢 **字数检查脚本**：`scripts/check_chapter_wordcount.py` 自动验证每章 3000-5000 字要求
-
-**文档重组**
-- 📁 `references/flows/`：新增 7 个流程文档（phase0-4 + shared-infrastructure）
-- 📁 `references/guides/`：重组 8 个写作指南文档
-
-**查看完整变更**：[v2.0 提交记录](https://github.com/PenglongHuang/chinese-novelist-skill/commits/v2.0/)
-
----
-
-## ⚖️ 许可
+## License
 
 MIT
